@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News From The World</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #0f3460;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #e94560, #0f3460);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        nav {
+            margin-top: 15px;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 25px;
+            background: #0f3460;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        nav a:hover {
+            background: #e94560;
+            transform: translateY(-2px);
+        }
+
+        .filter-badge {
+            background: #e94560;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .news-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.2);
+        }
+
+        .news-card.rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .news-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #0f3460;
+        }
+
+        .news-image.placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .news-content {
+            padding: 20px;
+        }
+
+        .news-category {
+            display: inline-block;
+            background: #e94560;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .news-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            color: #fff;
+        }
+
+        .news-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .news-title a:hover {
+            color: #e94560;
+        }
+
+        .news-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .news-source {
+            background: rgba(15, 52, 96, 0.5);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .language-tag {
+            background: #0f3460;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .language-tag.hebrew {
+            background: #2e7d32;
+        }
+
+        .no-news {
+            text-align: center;
+            padding: 50px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .no-news h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            nav a {
+                padding: 8px 15px;
+                margin: 5px;
+                font-size: 0.9rem;
+            }
+
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>News From The World</h1>
+        <p>Latest news in English and Hebrew</p>
+        <nav>
+            <a href="/">All News</a>
+            <a href="/news/english">English</a>
+            <a href="/news/hebrew">Hebrew</a>
+        </nav>
+        {% if filter_name %}
+        <span class="filter-badge">Showing: {{ filter_name }}</span>
+        {% endif %}
+    </header>
+
+    <main>
+        {% if articles %}
+        <div class="news-grid">
+            {% for article in articles %}
+            <article class="news-card {% if article.is_rtl %}rtl{% endif %}">
+                {% if article.image_url %}
+                <img src="{{ article.image_url }}" alt="{{ article.title }}" class="news-image"
+                     onerror="this.outerHTML='<div class=\'news-image placeholder\'>&#128240;</div>'">
+                {% else %}
+                <div class="news-image placeholder">&#128240;</div>
+                {% endif %}
+
+                <div class="news-content">
+                    {% if article.category %}
+                    <span class="news-category">{{ article.category[0] if article.category is iterable and article.category is not string else article.category }}</span>
+                    {% endif %}
+
+                    <h2 class="news-title">
+                        {% if article.link %}
+                        <a href="{{ article.link }}" target="_blank" rel="noopener noreferrer">
+                            {{ article.title or 'No title' }}
+                        </a>
+                        {% else %}
+                        {{ article.title or 'No title' }}
+                        {% endif %}
+                    </h2>
+
+                    {% if article.description %}
+                    <p class="news-description">
+                        {{ article.description[:200] }}{% if article.description|length > 200 %}...{% endif %}
+                    </p>
+                    {% endif %}
+
+                    <div class="news-meta">
+                        {% if article.source_id %}
+                        <span class="news-source">{{ article.source_id }}</span>
+                        {% endif %}
+
+                        {% if article.language %}
+                        <span class="language-tag {% if article.language == 'hebrew' or article.is_rtl %}hebrew{% endif %}">
+                            {{ article.language }}
+                        </span>
+                        {% endif %}
+
+                        {% if article.pubDate %}
+                        <span>{{ article.pubDate[:10] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-news">
+            <h2>No news available</h2>
+            <p>Please try again later or check your API connection.</p>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>Powered by NewsData.io API</p>
+    </footer>
+</body>
+</html>
